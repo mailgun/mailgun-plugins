@@ -38,7 +38,7 @@ The composites do not return a pass/fail verdict. The `inspect-email-preflight` 
 
 - Send and retrieve email, including stored message retrieval and resend.
 - Inspect domains and verify DNS records.
-- Query analytics logs and metrics for delivery, failures, engagement, providers, devices, and countries.
+- Query analytics logs and metrics for delivery, failures, engagement, providers, devices, and countries. Since 2.4.0 the MCP no longer exposes the deprecated Stats API or legacy tag reads; analytics metrics cover those breakdowns with `recipient_provider`, `device`, `country`, `tag`, and `domain` dimensions, and the Tags API tools list tags and tag limits.
 - Review and manage bounces, unsubscribes, complaints, and allowlist entries.
 - Create and maintain templates and template versions.
 - Configure tracking and webhooks.
