@@ -1,6 +1,6 @@
 ---
 name: inspect-email-preflight
-description: Preflight rendered email HTML with Mailgun Inspect Email Preview QA through the Mailgun MCP server. Use for operational email QA requests such as "preflight this email", "run all Inspect checks on this HTML", "resume preview test <id>", explaining link, image, accessibility, or code-analysis findings, choosing preview clients for an audience, drilling into one client's render, or suggesting fixes for reported findings. Do not use for sending email, Mailgun analytics, generic Mailgun API questions, developing the MCP server itself, or unrelated source editing.
+description: Preflight rendered email HTML with Mailgun Inspect Email Preview QA through the Mailgun MCP server. Use for operational email QA requests such as "preflight this email", "run all Inspect checks on this HTML", "resume preview test TEST_ID", explaining link, image, accessibility, or code-analysis findings, choosing preview clients for an audience, drilling into one client's render, or suggesting fixes for reported findings. Do not use for sending email, Mailgun analytics, generic Mailgun API questions, developing the MCP server itself, or unrelated source editing.
 metadata:
   author: Mailgun
   version: 0.1.0

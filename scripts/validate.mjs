@@ -94,6 +94,8 @@ const validateSkills = async (dir) => {
     if (!text.startsWith("---\n")) failures.push(`${path.relative(root, skillFile)} missing YAML frontmatter`);
     if (!/^name:\s*[-a-z0-9]+/m.test(text)) failures.push(`${path.relative(root, skillFile)} missing skill name`);
     if (!/^description:\s*.+/m.test(text)) failures.push(`${path.relative(root, skillFile)} missing skill description`);
+    // Claude desktop rejects plugin uploads when a skill description contains XML-like tags.
+    if (/^description:.*[<>]/m.test(text)) failures.push(`${path.relative(root, skillFile)} skill description must not contain < or >`);
   }
 };
 
