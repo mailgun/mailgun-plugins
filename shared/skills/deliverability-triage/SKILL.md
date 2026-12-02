@@ -38,7 +38,7 @@ Collect any missing context before using tools:
 - Cold domains, cold IPs, and sudden volume jumps often show up as throttling or temporary failures before hard blocking.
 - Suppressed recipients can explain missing mail because later sends may be dropped without a request failure.
 - Provider specific failures should be grouped separately for Gmail, Microsoft, Yahoo, iCloud, and other major mailbox providers.
-- If current analytics are available, use logs and metrics rather than deprecated stats or events endpoints.
+- Use analytics logs and metrics. The MCP no longer exposes the deprecated Stats API, so group by `recipient_provider` in analytics metrics for provider splits.
 
 ## Safety
 
