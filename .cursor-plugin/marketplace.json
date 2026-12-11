@@ -16,7 +16,7 @@
     {
       "name": "mailgun-cursor",
       "source": "./plugins/mailgun-cursor",
-      "description": "Cursor plugin for Mailgun email, deliverability, suppression, template, and reporting workflows."
+      "description": "Mailgun email API for sending, validating and tracking transactional email. Diagnose deliverability, manage domains, DNS, suppressions and templates from Cursor via MCP."
     }
   ]
 }

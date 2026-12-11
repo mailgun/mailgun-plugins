@@ -3,17 +3,31 @@
   "displayName": "Mailgun",
   "author": {
     "name": "Mailgun",
-    "email": "developers@mailgun.com",
-    "url": "https://github.com/mailgun"
+    "email": "developers@mailgun.com"
   },
   "version": "0.2.0",
-  "description": "Mailgun workflows for Cursor: sending, deliverability triage, DNS verification, suppressions, templates, Inspect, Optimize, Validate, and cross-domain reporting.",
+  "description": "Mailgun email API for sending, validating and tracking transactional email. Diagnose deliverability, manage domains, DNS, suppressions and templates from Cursor via MCP.",
   "homepage": "https://www.mailgun.com/",
   "repository": "https://github.com/mailgun/mailgun-plugins",
   "license": "Apache-2.0",
-  "keywords": ["mailgun", "email", "deliverability", "dns", "suppression", "templates", "mcp", "cursor"],
-  "category": "email",
-  "tags": ["mailgun", "email", "deliverability", "mcp"],
+  "logo": "assets/logo.png",
+  "keywords": [
+    "email",
+    "api",
+    "email-api",
+    "transactional-email",
+    "email-delivery",
+    "deliverability",
+    "smtp",
+    "email-validation",
+    "bounces",
+    "suppressions",
+    "email-templates",
+    "mailgun",
+    "mcp"
+  ],
+  "category": "integrations",
+  "tags": ["email", "api", "mcp", "devops"],
   "commands": [
     "./commands/mailgun-setup.md",
     "./commands/audit-domain-health.md",
