@@ -18,8 +18,8 @@ Ask for domain, region, date range, tags or campaigns, desired dimensions, and t
 
 ## Workflow
 
-1. Use current analytics metrics and logs rather than deprecated stats endpoints when possible.
-2. Compare engagement by tag, provider, device, country, template, or sender when the user requests those dimensions.
+1. Use analytics metrics and logs. The MCP no longer exposes the deprecated Stats API or legacy tag stats reads.
+2. Compare engagement by tag, provider, device, country, template, or sender when the user requests those dimensions. Analytics metrics support `tag`, `recipient_provider`, `device`, `country`, and `domain` dimensions.
 3. Account for tracking settings. If open or click tracking is disabled, call that out before interpreting missing engagement.
 4. Look for abnormal complaint, unsubscribe, and bounce patterns alongside positive engagement.
 5. Return practical recommendations, such as segmenting by provider, fixing tracking, testing content, or separating transactional and marketing streams.

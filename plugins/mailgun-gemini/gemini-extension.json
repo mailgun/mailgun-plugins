@@ -1,7 +1,7 @@
 {
   "name": "mailgun-gemini",
-  "version": "0.1.2",
-  "description": "Gemini CLI extension for Mailgun email, deliverability, suppression, template, Inspect, Optimize, Validate, and reporting workflows.",
+  "version": "0.2.0",
+  "description": "Mailgun email API for sending, validating and tracking transactional email. Diagnose deliverability, manage domains, DNS, suppressions and templates from Gemini CLI via MCP.",
   "author": {
     "name": "Mailgun",
     "email": "developers@mailgun.com",
@@ -13,7 +13,7 @@
   "mcpServers": {
     "mailgun": {
       "command": "npx",
-      "args": ["-y", "@mailgun/mcp-server@2.3.1"],
+      "args": ["-y", "@mailgun/mcp-server@2.4.0"],
       "env": {
         "MAILGUN_API_KEY": "${MAILGUN_API_KEY}"
       },

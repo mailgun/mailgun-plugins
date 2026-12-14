@@ -2,7 +2,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
 const root = path.resolve(new URL("..", import.meta.url).pathname);
-const MCP_VERSION = "2.3.1";
+const MCP_VERSION = "2.4.0";
 const DOCS_MCP_URL = "https://documentation.mailgun.com/mcp";
 const failures = [];
 
@@ -94,6 +94,8 @@ const validateSkills = async (dir) => {
     if (!text.startsWith("---\n")) failures.push(`${path.relative(root, skillFile)} missing YAML frontmatter`);
     if (!/^name:\s*[-a-z0-9]+/m.test(text)) failures.push(`${path.relative(root, skillFile)} missing skill name`);
     if (!/^description:\s*.+/m.test(text)) failures.push(`${path.relative(root, skillFile)} missing skill description`);
+    // Claude desktop rejects plugin uploads when a skill description contains XML-like tags.
+    if (/^description:.*[<>]/m.test(text)) failures.push(`${path.relative(root, skillFile)} skill description must not contain < or >`);
   }
 };
 
