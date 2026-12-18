@@ -11,7 +11,10 @@ This repo supports Cursor, Claude Code / Claude compatible plugins, and Gemini C
 | Rules | Native `rules/*.mdc` | Included as guidance files where supported | No direct equivalent |
 | Commands | Markdown commands listed in plugin manifest | Markdown commands listed in plugin manifest | TOML commands under `commands/mailgun/` |
 | Shared content | Generated from `shared/` | Generated from `shared/` | Generated from `shared/` |
+| Release archive | None; install from the marketplace | None; install from the marketplace | `darwin.`/`linux.`/`win32.mailgun-gemini.zip`, installed by Gemini CLI from the GitHub Release |
 | Full support | Yes | Yes, with platform differences | Yes, with platform differences |
+
+Every tagged release attaches the Gemini archives (the Claude, Cursor and Codex plugins install from marketplaces and have none) to its [GitHub Release](https://github.com/mailgun/mailgun-plugins/releases), with a `SHA256SUMS` file. Each archive has its manifest at the root. See [release-process.md](release-process.md#release-assets) for what each contains.
 
 ## Cursor
 
@@ -21,11 +24,28 @@ Cursor has the richest package in this repo. It includes marketplace metadata, a
 
 The Claude package includes a root marketplace, plugin manifest, `.mcp.json`, skills, and commands.
 
+Claude Code CLI:
+
+```bash
+claude plugin marketplace add mailgun/mailgun-plugins
+claude plugin install mailgun-claude@mailgun
+```
+
+For Claude Desktop, see the MCP server README. This repo doesn't package a Claude Desktop install: the `.mcpb` extension in `mailgun-mcp-server` handles that, and an uploaded plugin zip can't take an API key.
+
 ## Gemini CLI
 
-Gemini uses a single extension manifest with MCP server settings. The source package lives under `plugins/mailgun-gemini`, but Gemini requires `gemini-extension.json` at the extension root. `npm run build:gemini` creates `dist/gemini/mailgun-gemini`, and the `Publish Gemini Extension Branch` workflow publishes that root shape to the `gemini-extension` branch.
+Gemini uses a single extension manifest with MCP server settings. The source package lives under `plugins/mailgun-gemini`, but Gemini requires `gemini-extension.json` at the extension root. `npm run build:gemini` stages `dist/gemini` and its release archives, and the `Publish Gemini Extension Branch` workflow publishes `dist/gemini` to the `gemini-extension` branch.
 
-Public install:
+Install the latest GitHub Release, which checks for updates against the latest release:
+
+```bash
+gemini extensions install https://github.com/mailgun/mailgun-plugins
+```
+
+Pin a release with `--ref v<version>`. Gemini finds the archive through the `darwin.`, `linux.`, and `win32.` asset names; without them it would fall back to the source tarball, which has no manifest at its root.
+
+Or track the `gemini-extension` branch, which moves on every Gemini-related change to `main` and on every release. Gemini first looks for a release tagged `gemini-extension`, then asks to fall back to `git clone`; answer yes, or pass `--consent`:
 
 ```bash
 gemini extensions install https://github.com/mailgun/mailgun-plugins --ref gemini-extension
