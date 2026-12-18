@@ -11,10 +11,10 @@ This repo supports Cursor, Claude Code / Claude compatible plugins, and Gemini C
 | Rules | Native `rules/*.mdc` | Included as guidance files where supported | No direct equivalent |
 | Commands | Markdown commands listed in plugin manifest | Markdown commands listed in plugin manifest | TOML commands under `commands/mailgun/` |
 | Shared content | Generated from `shared/` | Generated from `shared/` | Generated from `shared/` |
-| Release archive | None; install from the marketplace | `mailgun-claude-<version>.zip`, upload to Claude desktop | `darwin.`/`linux.`/`win32.mailgun-gemini.zip`, installed by Gemini CLI from the GitHub Release |
+| Release archive | None; install from the marketplace | `mailgun-claude-<version>.zip` and `mailgun-claude.zip`, not linked from user docs yet | `darwin.`/`linux.`/`win32.mailgun-gemini.zip`, installed by Gemini CLI from the GitHub Release |
 | Full support | Yes | Yes, with platform differences | Yes, with platform differences |
 
-Every tagged release attaches the Claude and Gemini archives to its [GitHub Release](https://github.com/mailgun/mailgun-plugins/releases), with a `SHA256SUMS` file. Each archive has its manifest at the root. See [release-process.md](release-process.md#release-assets) for what each contains.
+Every tagged release attaches the Claude and Gemini archives (the Codex plugin installs from the repo marketplace and has none) to its [GitHub Release](https://github.com/mailgun/mailgun-plugins/releases), with a `SHA256SUMS` file. Each archive has its manifest at the root. See [release-process.md](release-process.md#release-assets) for what each contains.
 
 ## Cursor
 
@@ -31,7 +31,7 @@ claude plugin marketplace add mailgun/mailgun-plugins
 claude plugin install mailgun-claude@mailgun
 ```
 
-Claude desktop: download `mailgun-claude-<version>.zip` from the GitHub Release and choose it on the **Upload a plugin** screen. The desktop app doesn't read shell profile exports, so `MAILGUN_API_KEY` has to be set for GUI apps (on macOS, `launchctl setenv MAILGUN_API_KEY "key-..."`, then restart the app).
+For Claude Desktop, see the MCP server README. This repo doesn't support Claude Desktop installs for now.
 
 ## Gemini CLI
 

@@ -62,34 +62,19 @@ The Cursor package includes:
 
 ### Claude Code
 
-Add this repository as a Claude plugin marketplace source, then install `mailgun-claude`:
-
-```bash
-claude plugin marketplace add mailgun/mailgun-plugins
-claude plugin install mailgun-claude@mailgun
-```
-
-For the Claude desktop app, download `mailgun-claude-<version>.zip` from the [latest release](https://github.com/mailgun/mailgun-plugins/releases/latest) and choose it on the **Upload a plugin** screen.
+Add this repository as a Claude plugin marketplace source, then install `mailgun-claude`.
 
 The Claude package includes a `.mcp.json` file, the shared Mailgun skills, and Claude compatible commands.
 
 ### Gemini CLI
 
-Install the latest release:
-
-```bash
-gemini extensions install https://github.com/mailgun/mailgun-plugins
-```
-
-Add `--ref v<version>` to pin a release. Gemini checks the latest GitHub Release for updates.
-
-Or install the generated Gemini extension branch, which tracks `main`. Gemini asks whether to fall back to `git clone` because no release is named `gemini-extension`; answer yes:
+Install the generated Gemini extension branch:
 
 ```bash
 gemini extensions install https://github.com/mailgun/mailgun-plugins --ref gemini-extension
 ```
 
-The source package is under `plugins/mailgun-gemini` and includes `gemini-extension.json`, skills, and TOML commands. Gemini requires `gemini-extension.json` at the root of the repository or release archive, so GitHub Actions publishes the `gemini-extension` branch and release archives from that package.
+The source package is under `plugins/mailgun-gemini` and includes `gemini-extension.json`, skills, and TOML commands. Gemini requires `gemini-extension.json` at the repository root, so GitHub Actions publishes the `gemini-extension` branch from that package.
 
 ### Codex
 
@@ -109,7 +94,7 @@ npm run sync
 npm test
 ```
 
-`npm test` runs `check:sync`, `validate`, and `build`. `npm run build` writes the Claude and Gemini archives and `SHA256SUMS` to `dist/release/`. With the Claude Code CLI installed, `npm run validate:claude` runs Claude's plugin validator.
+`npm test` runs `check:sync`, `validate`, and `build`. `npm run build` writes the Claude and Gemini archives and `SHA256SUMS` to `dist/release/`. The Codex plugin installs from the repo marketplace and has no archive. With the Claude Code CLI installed, `npm run validate:claude` runs Claude's plugin validator.
 
 To verify the MCP server tag list from npm:
 
@@ -121,7 +106,7 @@ To test against a local server checkout, build `../mailgun-mcp-server`, then use
 
 ## Release
 
-1. Run `npm run bump <version>` and move the `Unreleased` entries in `CHANGELOG.md` under that version.
+1. Run `npm run bump <version>`, which updates every package and plugin manifest version (Codex included), and move the `Unreleased` entries in `CHANGELOG.md` under that version.
 2. Run `npm test`, open a pull request, and merge it.
 3. Tag the merge commit `v<version>` and push the tag. The `Release` workflow builds the archives, creates the GitHub Release, and updates the `gemini-extension` branch.
 4. Refresh platform marketplace listings.

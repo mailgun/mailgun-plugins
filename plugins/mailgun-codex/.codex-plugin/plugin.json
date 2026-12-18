@@ -1,6 +1,6 @@
 {
   "name": "mailgun-codex",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Mailgun email API docs for sending, validating, and tracking transactional email. Covers deliverability, domains, DNS, bounces, suppressions, templates, and webhooks.",
   "author": {
     "name": "Mailgun",

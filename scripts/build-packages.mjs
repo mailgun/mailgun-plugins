@@ -15,6 +15,8 @@ const PLATFORMS = {
   claude: {
     manifest: ".claude-plugin/plugin.json",
     omit: ["rules"],
+    // Same bytes under a name without the version, so a stable download URL can exist.
+    releaseAliases: ["mailgun-claude.zip"],
     required: [".claude-plugin/plugin.json", ".mcp.json", "skills/", "commands/"]
   },
   gemini: {

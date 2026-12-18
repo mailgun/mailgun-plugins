@@ -10,7 +10,7 @@ This repo versions plugin packaging separately from `@mailgun/mcp-server`, while
 npm run bump 0.1.3
 ```
 
-This sets the version in `package.json`, `package-lock.json`, the Claude, Cursor, and Gemini manifests, and every `version` field in `.claude-plugin/marketplace.json` and `.cursor-plugin/marketplace.json`. `npm run validate` fails if any of them disagree.
+This sets the version in `package.json`, `package-lock.json`, the Claude, Cursor, Gemini, and Codex manifests, and every `version` field in `.claude-plugin/marketplace.json` and `.cursor-plugin/marketplace.json`. `npm run validate` fails if any of them disagree.
 
 2. In `CHANGELOG.md`, rename `## Unreleased` to `## 0.1.3` and add anything missing. A release fails if `CHANGELOG.md` has no heading for its version.
 3. Run `npm test`. It runs `check:sync`, `validate`, and `build`.
@@ -47,12 +47,13 @@ If a release fails, fix the problem on `main`, delete the tag with `git push ori
 
 | Asset | Contents | Used by |
 | --- | --- | --- |
-| `mailgun-claude-<version>.zip` | `plugins/mailgun-claude` without `rules/` | Claude desktop's Upload a plugin screen |
+| `mailgun-claude-<version>.zip` | `plugins/mailgun-claude` without `rules/` | Manual download |
+| `mailgun-claude.zip` | Same bytes as `mailgun-claude-<version>.zip` | A stable `releases/latest/download/` URL. Not linked from user docs yet |
 | `mailgun-gemini-<version>.zip` | `plugins/mailgun-gemini` | Manual download |
 | `darwin.mailgun-gemini.zip`, `linux.mailgun-gemini.zip`, `win32.mailgun-gemini.zip` | Same bytes as `mailgun-gemini-<version>.zip` | `gemini extensions install https://github.com/mailgun/mailgun-plugins` |
 | `SHA256SUMS` | SHA-256 of every archive | `shasum -a 256 -c SHA256SUMS` |
 
-Cursor installs from its marketplace, so it has no archive.
+Cursor installs from its marketplace, and Codex installs from the repo marketplace at `.agents/plugins/marketplace.json`, so neither has an archive. Codex reads the plugin directory from the repository, not from a release asset, and its manifest version is set by `npm run bump` and checked by `npm run validate` with the rest.
 
 Each archive has its manifest at the root, not inside a folder, and never includes `.DS_Store`. The build fails if an archive is missing its manifest, MCP config, `skills/`, a skill's `SKILL.md`, `commands/`, or any path the manifest references, or if the manifest version differs from `package.json`.
 
@@ -96,7 +97,7 @@ If the workflow fails, update the pinned version with the checklist above. The n
 
 Cursor and Claude marketplace publication happens outside this repository. Keep manifests complete and validated so a publisher can submit the repo without local surgery.
 
-Codex installs from the repo marketplace at `.agents/plugins/marketplace.json`. Bump the version in `plugins/mailgun-codex/.codex-plugin/plugin.json` when its content changes so Codex caches the new version. Its `.mcp.json` points at the hosted Docs MCP, so MCP server version bumps do not touch it.
+Codex installs from the repo marketplace at `.agents/plugins/marketplace.json`. `npm run bump` also sets the version in `plugins/mailgun-codex/.codex-plugin/plugin.json`, and Codex caches plugins by that version, so a content change reaches Codex users only in a version bump. Its `.mcp.json` points at the hosted Docs MCP, so MCP server version bumps do not touch it.
 
 Gemini users install either from GitHub Releases or from the `gemini-extension` branch. Release installs check the **Latest** GitHub Release for updates. Branch installs compare commits on `gemini-extension`, which the `Publish Gemini Extension Branch` workflow force-pushes on every Gemini-related push to `main` and on every release.
 

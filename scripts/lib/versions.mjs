@@ -9,6 +9,7 @@ export const VERSIONED_FILES = [
   { file: "plugins/mailgun-claude/.claude-plugin/plugin.json" },
   { file: "plugins/mailgun-cursor/.cursor-plugin/plugin.json" },
   { file: "plugins/mailgun-gemini/gemini-extension.json" },
+  { file: "plugins/mailgun-codex/.codex-plugin/plugin.json" },
   { file: ".claude-plugin/marketplace.json" },
   { file: ".cursor-plugin/marketplace.json" }
 ];
