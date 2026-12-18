@@ -1,17 +1,26 @@
 # Mailgun Plugins
 
-Mailgun Plugins helps developers use Mailgun from agent tools like Cursor, Claude Code, and Gemini CLI. Each package connects the agent to [`@mailgun/mcp-server`](https://github.com/mailgun/mailgun-mcp-server) and adds practical workflows for common Mailgun tasks, including domain setup, delivery diagnostics, suppressions, template QA, email preview QA, and platform operations.
+Mailgun Plugins helps developers use Mailgun from agent tools like Grok Build (formerly Cursor), Claude Code, and Gemini CLI. Each package connects the agent to [`@mailgun/mcp-server`](https://github.com/mailgun/mailgun-mcp-server) and adds practical workflows for common Mailgun tasks, including domain setup, delivery diagnostics, suppressions, template QA, email preview QA, and platform operations.
 
-## Supported Platforms
+- Not a developer? Start with the Help Center article [Mailgun's MCP Server](https://help.mailgun.com/hc/en-us/articles/36036396917787-Mailgun-s-MCP-Server).
+- To run the MCP server on its own, without these plugins, see the [`mailgun-mcp-server` README](https://github.com/mailgun/mailgun-mcp-server#readme).
+- For terminals, scripts and CI/CD without an AI tool, use the [Mailgun CLI](https://github.com/mailgun/mailgun-cli) (`@mailgun/cli`). It's an early preview and can't send email yet.
 
-| Platform | Package | Status | Notes |
-| --- | --- | --- | --- |
-| Cursor | `plugins/mailgun-cursor` | Full | Marketplace manifest, plugin manifest, MCP config, skills, rules, and commands. |
-| Claude Code / Claude compatible | `plugins/mailgun-claude` | Supported | Claude marketplace/plugin manifest, MCP config, skills, and commands. Rules are included as guidance files where supported by the client. |
-| Gemini CLI | `plugins/mailgun-gemini` | Supported | Gemini extension manifest, MCP server config, settings metadata, skills, and TOML commands. |
-| Codex | `plugins/mailgun-codex` | Docs only | Codex plugin manifest, the hosted Mailgun Docs MCP, and API reference and integration skills. No account tools yet. |
+## Choose your setup
 
-See [docs/platform-support.md](docs/platform-support.md) for the detailed matrix.
+Find the AI tool you use and follow its path.
+
+| Tool | Setup path | Details |
+| --- | --- | --- |
+| Grok Build (formerly Cursor) | Install the Mailgun plugin from the Marketplace. Package: `plugins/mailgun-cursor`. | [Mailgun plugin](https://cursor.com/marketplace/sinch/mailgun-cursor), [steps](#grok-build-formerly-cursor) |
+| Claude Code | Run `/plugin marketplace add mailgun/mailgun-plugins`, then `/plugin install mailgun-claude@mailgun`. Package: `plugins/mailgun-claude`. | [steps](#claude-code) |
+| Gemini CLI | Run `gemini extensions install https://github.com/mailgun/mailgun-plugins --ref gemini-extension`. Package: `plugins/mailgun-gemini`. | [steps](#gemini-cli) |
+| Claude Desktop | Not installed from this repo for now. Add the MCP server to `claude_desktop_config.json`. | [MCP server README](https://github.com/mailgun/mailgun-mcp-server#claude-desktop), [steps](#claude-desktop) |
+| Codex | To look up the Mailgun API and write integration code: the docs-only plugin in this repo (`plugins/mailgun-codex`). It has no access to your Mailgun account. To work with your Mailgun account: the MCP server's Codex config. | [steps](#codex), [MCP server Codex config](https://github.com/mailgun/mailgun-mcp-server#codex) |
+| ChatGPT | Account tools are not supported yet. ChatGPT needs a remote MCP server, and the Mailgun server runs locally. To look up the Mailgun API, you can add the hosted Mailgun Docs MCP (`https://documentation.mailgun.com/mcp`, no API key) as a custom connector on plans that support custom MCP connectors. | [Custom MCP connectors](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta) |
+| VS Code (GitHub Copilot), Windsurf, other MCP clients | Add the MCP server to your client's MCP config. | [Installation](https://github.com/mailgun/mailgun-mcp-server#installation) |
+
+See [docs/platform-support.md](docs/platform-support.md) for the detailed package matrix.
 
 ## How It Works
 
@@ -36,34 +45,37 @@ This repo currently pins plugin MCP startup commands to:
 npx -y @mailgun/mcp-server@2.4.0
 ```
 
-Required environment:
+Environment variables the server reads:
 
-- `MAILGUN_API_KEY`: Mailgun private API key.
-- `MAILGUN_API_REGION`: optional MCP server setting, `us` or `eu`; the packaged configs omit it and the server defaults to `us`.
-- `MAILGUN_MCP_TAGS`: optional MCP server setting for a comma separated subset of `send`, `validate`, `optimize`, `inspect`; the packaged configs omit it and expose all tools.
+- `MAILGUN_API_KEY`: Mailgun API key. Required.
+- `MAILGUN_API_REGION`: optional, `us` or `eu`. The packaged configs omit it and the server defaults to `us`.
+- `MAILGUN_MCP_TAGS`: optional, a comma separated subset of `send`, `validate`, `optimize`, `inspect`. The packaged configs omit it and expose all tools.
 
-For EU accounts or scoped tool sets, edit the installed platform MCP config to add `MAILGUN_API_REGION` or `MAILGUN_MCP_TAGS`.
+The server runs with `npx`, so it needs Node.js 20.20.2 or later. See [Set up your API key, region and tags](#set-up-your-api-key-region-and-tags) for how to set these per platform.
 
 ## Install
 
-### Cursor
+### Grok Build (formerly Cursor)
 
-Install from the Cursor plugin marketplace, or add this repository as a marketplace source in Cursor and install `mailgun-cursor`.
+Install the [Mailgun plugin](https://cursor.com/marketplace/sinch/mailgun-cursor) from the Marketplace. As an alternative, add this repository as a marketplace source and install `mailgun-cursor`.
 
 For a step-by-step walkthrough, see [Get Started with Mailgun MCP and Skills in Cursor Marketplace](https://help.mailgun.com/hc/en-us/articles/56851546909979-Get-Started-with-Mailgun-MCP-and-Skills-in-Cursor-Marketplace).
 
-The Cursor package includes:
+The package name `mailgun-cursor` and the `.cursor-plugin/` folder keep the Cursor name. The package includes:
 
 - Mailgun MCP config at `plugins/mailgun-cursor/mcp.json`.
-- Sixteen skills, including Inspect email preflight for Email Preview QA on rendered HTML.
+- Mailgun skills, including Inspect email preflight for Email Preview QA on rendered HTML.
 - Safety rules in `plugins/mailgun-cursor/rules`.
 - Commands for domain health, bounces, DNS, suppressions, templates, email preview QA, and reporting across domains.
 
 ### Claude Code
 
-Add this repository as a Claude plugin marketplace source, then install `mailgun-claude`.
+```text
+/plugin marketplace add mailgun/mailgun-plugins
+/plugin install mailgun-claude@mailgun
+```
 
-The Claude package includes a `.mcp.json` file, the shared Mailgun skills, and Claude compatible commands.
+The marketplace is named `mailgun` and lists the plugin `mailgun-claude` (see `.claude-plugin/marketplace.json`). The package includes a `.mcp.json` file, the shared Mailgun skills, and Claude compatible commands. Set `MAILGUN_API_KEY` before you start Claude Code; see [API key, region and tags](#set-up-your-api-key-region-and-tags).
 
 ### Gemini CLI
 
@@ -75,16 +87,60 @@ gemini extensions install https://github.com/mailgun/mailgun-plugins --ref gemin
 
 The source package is under `plugins/mailgun-gemini` and includes `gemini-extension.json`, skills, and TOML commands. Gemini requires `gemini-extension.json` at the repository root, so GitHub Actions publishes the `gemini-extension` branch from that package.
 
+### Claude Desktop
+
+This repo doesn't package a Claude Desktop install for now. To use Mailgun in Claude Desktop, add the MCP server to `claude_desktop_config.json` by following the [Claude Desktop section of the MCP server README](https://github.com/mailgun/mailgun-mcp-server#claude-desktop). That section also explains where to put your API key.
+
 ### Codex
 
-Add this repository as a Codex plugin marketplace, then install `mailgun-codex`:
+Codex has two paths, depending on the job.
+
+**Look up the Mailgun API and write integration code.** Add this repository as a Codex plugin marketplace, then install `mailgun-codex`:
 
 ```bash
 codex plugin marketplace add mailgun/mailgun-plugins
 codex plugin add mailgun-codex@mailgun
 ```
 
-The Codex package connects to the hosted [Mailgun Docs MCP](https://documentation.mailgun.com/mcp) instead of `@mailgun/mcp-server`. It helps Codex look up the Mailgun API and write integration code, needs no API key, and cannot read or change a Mailgun account. Account workflows will follow once a hosted Mailgun MCP is available.
+This plugin connects to the hosted [Mailgun Docs MCP](https://documentation.mailgun.com/mcp) instead of `@mailgun/mcp-server`. It covers API reference and integration code only. It needs no API key and cannot read or change a Mailgun account.
+
+**Work with your Mailgun account.** Use the Codex config in the [MCP server README](https://github.com/mailgun/mailgun-mcp-server#codex). That runs the local MCP server with your API key.
+
+## Set up your API key, region and tags
+
+Use a Mailgun API key scoped to what you need, such as a domain sending key if the agent only sends email. See [API key permissions](https://github.com/mailgun/mailgun-mcp-server#api-key-permissions). Never paste a key into a chat with an agent. Create keys in your [Mailgun API security settings](https://app.mailgun.com/settings/api_security).
+
+EU accounts need `MAILGUN_API_REGION=eu`. To expose fewer tools, set `MAILGUN_MCP_TAGS` (see [tag filtering](https://github.com/mailgun/mailgun-mcp-server#tag-filtering)). Steps differ by platform:
+
+| Platform | API key | Region and tags |
+| --- | --- | --- |
+| Grok Build (formerly Cursor) | Enter it in the plugin configuration, as in the [Help Center walkthrough](https://help.mailgun.com/hc/en-us/articles/56851546909979-Get-Started-with-Mailgun-MCP-and-Skills-in-Cursor-Marketplace). | Not supported on the plugin, because plugin-managed MCP config is read-only. To set them, use the [standalone config](https://github.com/mailgun/mailgun-mcp-server#grok-build-formerly-cursor) in `~/.cursor/mcp.json` instead. That runs the server without this plugin's skills. |
+| Claude Code | The plugin reads `MAILGUN_API_KEY` from Claude Code's environment. Export it in your shell before you start Claude Code, or add it to the `env` block of `~/.claude/settings.json`. Then restart Claude Code. | Set `MAILGUN_API_REGION` or `MAILGUN_MCP_TAGS` the same way. |
+| Gemini CLI | Gemini prompts for the key when you install and stores it in your system keychain. To change it, run `gemini extensions config mailgun-gemini MAILGUN_API_KEY`. | Not supported on the extension: Gemini doesn't pass other shell variables to extensions, and the extension declares only the key. To set them, define a `mailgun` server in `~/.gemini/settings.json` using the [standalone config](https://github.com/mailgun/mailgun-mcp-server#gemini-cli) plus the variables you need. A server in `settings.json` takes precedence over the extension's server of the same name. |
+| Claude Desktop | Follow the [MCP server README](https://github.com/mailgun/mailgun-mcp-server#claude-desktop). | Same section. |
+| Codex plugin | None needed. | Not applicable. |
+| Codex with account tools | Follow the [MCP server README](https://github.com/mailgun/mailgun-mcp-server#codex). | Same section. |
+
+## What the tools can do
+
+The tools come from `@mailgun/mcp-server` and are grouped by Mailgun product:
+
+- **Send**: send email, manage domains and DNS checks, tracking, webhooks, routes, mailing lists and templates, query analytics and logs, and view suppressions and IPs.
+- **Validate**: check a single email address before you send to it.
+- **Optimize**: read the results of an inbox placement test.
+- **Inspect**: run Email Preview QA on rendered HTML and read the results.
+
+Most tools only read data, and none delete anything. Some send email, create or update account resources, trigger a check, or use quota (for example, Email Preview QA uses preview quota, and each address validation counts against your plan). Your agent app may ask you to approve those calls. See the full list in [Tools that change your account](https://github.com/mailgun/mailgun-mcp-server#tools-that-change-your-account), and how to load fewer tools in [tag filtering](https://github.com/mailgun/mailgun-mcp-server#tag-filtering).
+
+## Updating
+
+| Platform | How to update |
+| --- | --- |
+| Claude Code | Run `claude plugin update mailgun-claude@mailgun` in your shell, or open `/plugin`, go to **Installed** and select **Update now**. Then run `/reload-plugins` or restart. Marketplaces you add can also auto-update; turn that on in the **Marketplaces** tab of `/plugin`. |
+| Gemini CLI | Run `gemini extensions update mailgun-gemini`, or `gemini extensions update --all`. Install with `--auto-update` to update automatically. |
+| Grok Build (formerly Cursor), Codex | Not documented here yet. Use the platform's plugin manager. |
+
+Each plugin release pins one MCP server version, so updating the plugin is how you get a newer server.
 
 ## Local Development
 
@@ -115,7 +171,9 @@ See [docs/release-process.md](docs/release-process.md) for details.
 
 ## Troubleshooting
 
-- Missing API key: set `MAILGUN_API_KEY` in the platform environment and restart the agent app.
-- Wrong region: add `MAILGUN_API_REGION=eu` to the installed MCP config for EU accounts.
-- Too many tools: add `MAILGUN_MCP_TAGS` to the installed MCP config with a narrower subset.
-- Local server testing: build the MCP server first, then point the platform MCP config at `dist/mailgun-mcp.js`.
+- Node.js not installed: the MCP server runs with `npx` and needs Node.js 20.20.2 or later. Install it from [nodejs.org](https://nodejs.org), check with `node --version`, and restart your agent app.
+- Missing API key: set the key as described in [Set up your API key, region and tags](#set-up-your-api-key-region-and-tags), then restart the agent app. Claude Code reads `MAILGUN_API_KEY` from its environment, so a key exported after Claude Code started isn't picked up.
+- Authorization errors: confirm the key is active in your Mailgun API security settings and has access to the domain or action you asked for.
+- Wrong region: EU accounts need `MAILGUN_API_REGION=eu`. On Claude Code, set it in the environment. On Grok Build and Gemini CLI, the plugin or extension can't set it; use the standalone config described [above](#set-up-your-api-key-region-and-tags).
+- Too many tools: set `MAILGUN_MCP_TAGS` to a narrower subset using the same platform steps as region.
+- Local server testing: build the MCP server first, then point the platform MCP config at `dist/mailgun-mcp.js`. See [shared/docs/setup.md](shared/docs/setup.md).
