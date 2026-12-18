@@ -26,7 +26,7 @@ See [docs/platform-support.md](docs/platform-support.md) for the detailed matrix
 GitHub Actions is enabled for this repository:
 
 - `Validate` runs on pushes and pull requests to `main`, and builds the release archives so packaging breaks show up in review.
-- `Release` runs when a `v*` tag is pushed. It validates the tag against the package version, runs the Claude and Gemini validators on the built archives, and creates a [GitHub Release](https://github.com/mailgun/mailgun-plugins/releases) with the Claude and Gemini archives and a `SHA256SUMS` file.
+- `Release` runs when a `v*` tag is pushed. It validates the tag against the package version, runs the Claude plugin validator and the Gemini validator, and creates a [GitHub Release](https://github.com/mailgun/mailgun-plugins/releases) with the Gemini archives and a `SHA256SUMS` file.
 - `Publish Gemini Extension Branch` builds `plugins/mailgun-gemini` and publishes it to the `gemini-extension` branch when Gemini package files change on `main`, and on every release.
 
 ## MCP Server Compatibility
@@ -94,7 +94,7 @@ npm run sync
 npm test
 ```
 
-`npm test` runs `check:sync`, `validate`, and `build`. `npm run build` writes the Claude and Gemini archives and `SHA256SUMS` to `dist/release/`. The Codex plugin installs from the repo marketplace and has no archive. With the Claude Code CLI installed, `npm run validate:claude` runs Claude's plugin validator.
+`npm test` runs `check:sync`, `validate`, and `build`. `npm run build` writes the Gemini archives and `SHA256SUMS` to `dist/release/`. The Claude Code, Cursor and Codex plugins install from marketplaces and have no archive. With the Claude Code CLI installed, `npm run validate:claude` runs Claude's plugin validator.
 
 To verify the MCP server tag list from npm:
 

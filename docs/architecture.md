@@ -45,7 +45,7 @@ The `Publish Gemini Extension Branch` GitHub Actions workflow publishes that dir
 
 ## Release Packaging
 
-`npm run build` stages the Claude and Gemini packages under `dist/<platform>` and zips each one into `dist/release` with its manifest at the archive root. The `Release` workflow runs the same build on `v*` tags and attaches the archives to a GitHub Release. Cursor and Codex install from their repo marketplaces, so they have no archive. See [release-process.md](release-process.md).
+`npm run build` stages the Gemini package under `dist/gemini` and zips it into `dist/release` with its manifest at the archive root. The `Release` workflow runs the same build on `v*` tags and attaches the archives to a GitHub Release. Claude Code, Cursor and Codex install from their marketplaces, so they have no archive. Claude Desktop is covered by the `.mcpb` built in `mailgun-mcp-server`. See [release-process.md](release-process.md).
 
 ## MCP Startup
 

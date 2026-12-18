@@ -26,14 +26,13 @@ jobs:
       - name: Install platform validators
         run: npm install --global @anthropic-ai/claude-code@2.1.326 @google/gemini-cli@0.68.0
       - run: npm run build
-      - name: Validate release archives
+      - name: Validate Claude plugin and Gemini archive
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
           unpacked="$(mktemp -d)"
-          unzip -q "dist/release/mailgun-claude-${version}.zip" -d "$unpacked/claude"
           unzip -q "dist/release/mailgun-gemini-${version}.zip" -d "$unpacked/gemini"
-          npm run validate:claude -- . plugins/mailgun-claude "$unpacked/claude"
+          npm run validate:claude -- . plugins/mailgun-claude
           gemini extensions validate "$unpacked/gemini"
       - name: Create GitHub Release
         env:

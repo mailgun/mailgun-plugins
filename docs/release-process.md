@@ -33,7 +33,7 @@ The `Release` workflow runs on every pushed `v*` tag:
 1. `npm ci --ignore-scripts`, `npm run check:sync`, and `npm run validate` with `RELEASE_TAG` set, which fails when the tag isn't `v<package version>` or `CHANGELOG.md` has no entry for it.
 2. Installs pinned copies of the Claude Code CLI and Gemini CLI from npm. Neither needs a sign-in to validate.
 3. `npm run build`.
-4. Unzips both archives and validates them: `npm run validate:claude` runs `claude plugin validate --strict` on the repo marketplace, `plugins/mailgun-claude`, and the unzipped Claude archive, and `gemini extensions validate` checks the unzipped Gemini archive.
+4. Validates the Claude plugin and the Gemini archive: `npm run validate:claude` runs `claude plugin validate --strict` on the repo marketplace and `plugins/mailgun-claude`, and `gemini extensions validate` checks the unzipped Gemini archive.
 5. `gh release create "$GITHUB_REF_NAME" dist/release/* --generate-notes --verify-tag`, adding `--prerelease` for hyphenated tags.
 6. Calls the `Publish Gemini Extension Branch` workflow, which force-pushes the Gemini package to the `gemini-extension` branch. Prereleases skip this step.
 
@@ -47,21 +47,19 @@ If a release fails, fix the problem on `main`, delete the tag with `git push ori
 
 | Asset | Contents | Used by |
 | --- | --- | --- |
-| `mailgun-claude-<version>.zip` | `plugins/mailgun-claude` without `rules/` | Manual download |
-| `mailgun-claude.zip` | Same bytes as `mailgun-claude-<version>.zip` | A stable `releases/latest/download/` URL. Not linked from user docs yet |
 | `mailgun-gemini-<version>.zip` | `plugins/mailgun-gemini` | Manual download |
 | `darwin.mailgun-gemini.zip`, `linux.mailgun-gemini.zip`, `win32.mailgun-gemini.zip` | Same bytes as `mailgun-gemini-<version>.zip` | `gemini extensions install https://github.com/mailgun/mailgun-plugins` |
 | `SHA256SUMS` | SHA-256 of every archive | `shasum -a 256 -c SHA256SUMS` |
 
-Cursor installs from its marketplace, and Codex installs from the repo marketplace at `.agents/plugins/marketplace.json`, so neither has an archive. Codex reads the plugin directory from the repository, not from a release asset, and its manifest version is set by `npm run bump` and checked by `npm run validate` with the rest.
+Cursor and Claude Code install from their marketplaces, and Codex installs from the repo marketplace at `.agents/plugins/marketplace.json`, so none of them has an archive. Claude Desktop is served by the `.mcpb` extension built in `mailgun-mcp-server`, not by this repo; an uploaded plugin zip can't take an API key. Codex reads the plugin directory from the repository, not from a release asset, and its manifest version is set by `npm run bump` and checked by `npm run validate` with the rest.
 
-Each archive has its manifest at the root, not inside a folder, and never includes `.DS_Store`. The build fails if an archive is missing its manifest, MCP config, `skills/`, a skill's `SKILL.md`, `commands/`, or any path the manifest references, or if the manifest version differs from `package.json`.
+The Gemini archive has its manifest at the root, not inside a folder, and never includes `.DS_Store`. The build fails if an archive is missing its manifest, MCP config, `skills/`, a skill's `SKILL.md`, `commands/`, or any path the manifest references, or if the manifest version differs from `package.json`.
 
 Gemini CLI picks a release asset whose name starts with the user's platform (`darwin.`, `linux.`, `win32.`), or the only asset when a release has one. Because a release here has several assets, the Gemini archive is also published under the three platform names. Without them, Gemini falls back to the source tarball, which has no `gemini-extension.json` at its root.
 
 Archives are reproducible: entries are sorted and stamped with the commit time, so the same commit builds byte-identical zips locally and in CI.
 
-Build one platform with `node scripts/build-packages.mjs <platform>`. `npm run build:gemini` is shorthand for `gemini`.
+Build one platform with `node scripts/build-packages.mjs <platform>`. Only `gemini` exists today, and `npm run build:gemini` is shorthand for it.
 
 ## MCP Version Bump Checklist
 

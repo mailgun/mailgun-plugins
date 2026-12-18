@@ -12,13 +12,8 @@ const IGNORED_FILES = new Set([".DS_Store"]);
 
 // `required` lists archive paths that must exist; a trailing slash means a non-empty directory.
 const PLATFORMS = {
-  claude: {
-    manifest: ".claude-plugin/plugin.json",
-    omit: ["rules"],
-    // Same bytes under a name without the version, so a stable download URL can exist.
-    releaseAliases: ["mailgun-claude.zip"],
-    required: [".claude-plugin/plugin.json", ".mcp.json", "skills/", "commands/"]
-  },
+  // Claude has no archive: Claude Code installs from the repo marketplace, and Claude Desktop
+  // uses the .mcpb built in mailgun-mcp-server, because an uploaded plugin can't take an API key.
   gemini: {
     manifest: "gemini-extension.json",
     required: ["gemini-extension.json", "skills/", "commands/"],

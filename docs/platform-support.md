@@ -11,10 +11,10 @@ This repo supports Cursor, Claude Code / Claude compatible plugins, and Gemini C
 | Rules | Native `rules/*.mdc` | Included as guidance files where supported | No direct equivalent |
 | Commands | Markdown commands listed in plugin manifest | Markdown commands listed in plugin manifest | TOML commands under `commands/mailgun/` |
 | Shared content | Generated from `shared/` | Generated from `shared/` | Generated from `shared/` |
-| Release archive | None; install from the marketplace | `mailgun-claude-<version>.zip` and `mailgun-claude.zip`, not linked from user docs yet | `darwin.`/`linux.`/`win32.mailgun-gemini.zip`, installed by Gemini CLI from the GitHub Release |
+| Release archive | None; install from the marketplace | None; install from the marketplace | `darwin.`/`linux.`/`win32.mailgun-gemini.zip`, installed by Gemini CLI from the GitHub Release |
 | Full support | Yes | Yes, with platform differences | Yes, with platform differences |
 
-Every tagged release attaches the Claude and Gemini archives (the Codex plugin installs from the repo marketplace and has none) to its [GitHub Release](https://github.com/mailgun/mailgun-plugins/releases), with a `SHA256SUMS` file. Each archive has its manifest at the root. See [release-process.md](release-process.md#release-assets) for what each contains.
+Every tagged release attaches the Gemini archives (the Claude, Cursor and Codex plugins install from marketplaces and have none) to its [GitHub Release](https://github.com/mailgun/mailgun-plugins/releases), with a `SHA256SUMS` file. Each archive has its manifest at the root. See [release-process.md](release-process.md#release-assets) for what each contains.
 
 ## Cursor
 
@@ -22,7 +22,7 @@ Cursor has the richest package in this repo. It includes marketplace metadata, a
 
 ## Claude Code
 
-The Claude package includes a root marketplace, plugin manifest, `.mcp.json`, skills, and commands. The release archive leaves out `rules/`, which Claude doesn't load.
+The Claude package includes a root marketplace, plugin manifest, `.mcp.json`, skills, and commands.
 
 Claude Code CLI:
 
@@ -31,7 +31,7 @@ claude plugin marketplace add mailgun/mailgun-plugins
 claude plugin install mailgun-claude@mailgun
 ```
 
-For Claude Desktop, see the MCP server README. This repo doesn't support Claude Desktop installs for now.
+For Claude Desktop, see the MCP server README. This repo doesn't package a Claude Desktop install: the `.mcpb` extension in `mailgun-mcp-server` handles that, and an uploaded plugin zip can't take an API key.
 
 ## Gemini CLI
 
