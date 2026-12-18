@@ -20,7 +20,7 @@ export MAILGUN_API_REGION="eu"
 export MAILGUN_MCP_TAGS="send,inspect"
 ```
 
-Valid tags are `send`, `validate`, `optimize`, and `inspect`.
+Besides `send`, `validate`, `optimize` and `inspect`, it also accepts toolsets such as `send.templates`, `core` and `dynamic`. See [tag filtering](https://github.com/mailgun/mailgun-mcp-server#tag-filtering) for every value.
 
 How to set them depends on the platform:
 

@@ -50,7 +50,7 @@ Environment variables the server reads:
 
 - `MAILGUN_API_KEY`: Mailgun API key. Required.
 - `MAILGUN_API_REGION`: optional, `us` or `eu`. The packaged configs omit it and the server defaults to `us`.
-- `MAILGUN_MCP_TAGS`: optional, a comma separated subset of `send`, `validate`, `optimize`, `inspect`. The packaged configs omit it and expose all tools.
+- `MAILGUN_MCP_TAGS`: optional. Limits which tools the server loads. The packaged configs omit it and expose all tools. For the accepted values, see [tag filtering](https://github.com/mailgun/mailgun-mcp-server#tag-filtering).
 
 The server runs with `npx`, so it needs Node.js 20.20.2 or later. See [Set up your API key, region and tags](#set-up-your-api-key-region-and-tags) for how to set these per platform.
 
