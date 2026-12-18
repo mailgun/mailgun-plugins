@@ -9,6 +9,15 @@ This package installs Mailgun workflows into Claude Code or Claude compatible pl
 - Commands: `commands/`
 - Manifest: `.claude-plugin/plugin.json`
 
+## Install
+
+Claude Code:
+
+```bash
+claude plugin marketplace add mailgun/mailgun-plugins
+claude plugin install mailgun-claude@mailgun
+```
+
 ## Configure
 
 Set:

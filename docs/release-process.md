@@ -1,8 +1,67 @@
 # Release Process
 
-This repo versions plugin packaging separately from `@mailgun/mcp-server`, while pinning the compatible MCP package version in platform startup configs.
+This repo versions plugin packaging separately from `@mailgun/mcp-server`, while pinning the compatible MCP package version in platform startup configs. One version covers `package.json` and every plugin and marketplace manifest, and each release is a `v<version>` tag.
 
-## Version Bump Checklist
+## Cut a Release
+
+1. Bump the version on a branch:
+
+```bash
+npm run bump 0.1.3
+```
+
+This sets the version in `package.json`, `package-lock.json`, the Claude, Cursor, Gemini, and Codex manifests, and every `version` field in `.claude-plugin/marketplace.json` and `.cursor-plugin/marketplace.json`. `npm run validate` fails if any of them disagree.
+
+2. In `CHANGELOG.md`, rename `## Unreleased` to `## 0.1.3` and add anything missing. A release fails if `CHANGELOG.md` has no heading for its version.
+3. Run `npm test`. It runs `check:sync`, `validate`, and `build`.
+4. Open a pull request, get it reviewed, and merge it to `main`.
+5. Tag the merge commit and push the tag:
+
+```bash
+git switch main
+git pull
+git tag v0.1.3
+git push origin v0.1.3
+```
+
+Tag names must be `v` plus the package version. A tag with a hyphen, such as `v0.2.0-rc.1`, publishes a prerelease.
+
+## What CI Does on a Tag
+
+The `Release` workflow runs on every pushed `v*` tag:
+
+1. `npm ci --ignore-scripts`, `npm run check:sync`, and `npm run validate` with `RELEASE_TAG` set, which fails when the tag isn't `v<package version>` or `CHANGELOG.md` has no entry for it.
+2. Installs pinned copies of the Claude Code CLI and Gemini CLI from npm. Neither needs a sign-in to validate.
+3. `npm run build`.
+4. Validates the Claude plugin and the Gemini archive: `npm run validate:claude` runs `claude plugin validate --strict` on the repo marketplace and `plugins/mailgun-claude`, and `gemini extensions validate` checks the unzipped Gemini archive.
+5. `gh release create "$GITHUB_REF_NAME" dist/release/* --generate-notes --verify-tag`, adding `--prerelease` for hyphenated tags.
+6. Calls the `Publish Gemini Extension Branch` workflow, which force-pushes the Gemini package to the `gemini-extension` branch. Prereleases skip this step.
+
+`validate:claude` tolerates exactly one warning: the validator says `mailgun-claude` reads like an Anthropic plugin name. Any other warning or error fails the release. Remove the allowance in `scripts/validate-claude.mjs` if the plugin is renamed.
+
+If a release fails, fix the problem on `main`, delete the tag with `git push origin :refs/tags/v0.1.3`, and tag again. Delete any partial GitHub Release first with `gh release delete v0.1.3`.
+
+## Release Assets
+
+`npm run build` stages each package under `dist/<platform>/` and writes `dist/release/`:
+
+| Asset | Contents | Used by |
+| --- | --- | --- |
+| `mailgun-gemini-<version>.zip` | `plugins/mailgun-gemini` | Manual download |
+| `darwin.mailgun-gemini.zip`, `linux.mailgun-gemini.zip`, `win32.mailgun-gemini.zip` | Same bytes as `mailgun-gemini-<version>.zip` | `gemini extensions install https://github.com/mailgun/mailgun-plugins` |
+| `SHA256SUMS` | SHA-256 of every archive | `shasum -a 256 -c SHA256SUMS` |
+
+Cursor and Claude Code install from their marketplaces, and Codex installs from the repo marketplace at `.agents/plugins/marketplace.json`, so none of them has an archive. Claude Desktop is served by the `.mcpb` extension built in `mailgun-mcp-server`, not by this repo; an uploaded plugin zip can't take an API key. Codex reads the plugin directory from the repository, not from a release asset, and its manifest version is set by `npm run bump` and checked by `npm run validate` with the rest.
+
+The Gemini archive has its manifest at the root, not inside a folder, and never includes `.DS_Store`. The build fails if an archive is missing its manifest, MCP config, `skills/`, a skill's `SKILL.md`, `commands/`, or any path the manifest references, or if the manifest version differs from `package.json`.
+
+Gemini CLI picks a release asset whose name starts with the user's platform (`darwin.`, `linux.`, `win32.`), or the only asset when a release has one. Because a release here has several assets, the Gemini archive is also published under the three platform names. Without them, Gemini falls back to the source tarball, which has no `gemini-extension.json` at its root.
+
+Archives are reproducible: entries are sorted and stamped with the commit time, so the same commit builds byte-identical zips locally and in CI.
+
+Build one platform with `node scripts/build-packages.mjs <platform>`. Only `gemini` exists today, and `npm run build:gemini` is shorthand for it.
+
+## MCP Version Bump Checklist
 
 1. Verify the target `@mailgun/mcp-server` version is published:
 
@@ -23,20 +82,8 @@ npm view @mailgun/mcp-server@<version> version --json
    - `shared/docs/mailgun-capabilities.md`
    - `shared/examples/mcp-config.json`
 5. Run `npm run sync` so generated platform Skills pick up any shared guidance changes.
-6. Update plugin manifest versions when plugin content changes.
-7. Run:
-
-```bash
-npm run check:mcp-version
-npm run validate
-npm run check:sync
-npm run build:gemini
-```
-
-8. Update changelogs.
-9. Tag the repository release.
-10. Refresh platform marketplace submissions or listings.
-11. Confirm the `Publish Gemini Extension Branch` workflow has updated the `gemini-extension` branch before announcing Gemini install instructions.
+6. Run `npm run check:mcp-version` and `npm test`.
+7. Cut a release as above.
 
 ## MCP Version Freshness
 
@@ -46,15 +93,13 @@ If the workflow fails, update the pinned version with the checklist above. The n
 
 ## Publication Notes
 
-Cursor and Claude marketplace publication usually happens outside this repository. Keep manifests complete and validated so a publisher can submit the repo without local surgery.
+Cursor and Claude marketplace publication happens outside this repository. Keep manifests complete and validated so a publisher can submit the repo without local surgery.
 
-Codex installs from the repo marketplace at `.agents/plugins/marketplace.json`. Bump the version in `plugins/mailgun-codex/.codex-plugin/plugin.json` when its content changes so Codex caches the new version. Its `.mcp.json` points at the hosted Docs MCP, so MCP server version bumps do not touch it.
+Codex installs from the repo marketplace at `.agents/plugins/marketplace.json`. `npm run bump` also sets the version in `plugins/mailgun-codex/.codex-plugin/plugin.json`, and Codex caches plugins by that version, so a content change reaches Codex users only in a version bump. Its `.mcp.json` points at the hosted Docs MCP, so MCP server version bumps do not touch it.
 
-Gemini CLI installs from a repository root containing `gemini-extension.json`. This repo keeps Gemini source under `plugins/mailgun-gemini`, builds `dist/gemini/mailgun-gemini`, and publishes that directory to the `gemini-extension` branch. Users install with:
+Gemini users install either from GitHub Releases or from the `gemini-extension` branch. Release installs check the **Latest** GitHub Release for updates. Branch installs compare commits on `gemini-extension`, which the `Publish Gemini Extension Branch` workflow force-pushes on every Gemini-related push to `main` and on every release.
 
-```bash
-gemini extensions install https://github.com/mailgun/mailgun-plugins --ref gemini-extension
-```
+After a release, confirm the GitHub Release has all assets, then refresh platform marketplace listings.
 
 ## Compatibility Policy
 
