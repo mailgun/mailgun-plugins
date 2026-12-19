@@ -1,0 +1,31 @@
+{
+  "name": "mailgun-gemini",
+  "version": "0.2.0",
+  "description": "Mailgun email API for sending, validating and tracking transactional email. Diagnose deliverability, manage domains, DNS, suppressions and templates from Gemini CLI via MCP.",
+  "author": {
+    "name": "Mailgun",
+    "email": "developers@mailgun.com",
+    "url": "https://github.com/mailgun"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://www.mailgun.com/",
+  "repository": "https://github.com/mailgun/mailgun-plugins",
+  "mcpServers": {
+    "mailgun": {
+      "command": "npx",
+      "args": ["-y", "@mailgun/mcp-server@2.4.0"],
+      "env": {
+        "MAILGUN_API_KEY": "${MAILGUN_API_KEY}"
+      },
+      "timeout": 15000
+    }
+  },
+  "settings": [
+    {
+      "name": "MAILGUN_API_KEY",
+      "description": "Mailgun private API key.",
+      "envVar": "MAILGUN_API_KEY",
+      "sensitive": true
+    }
+  ]
+}
