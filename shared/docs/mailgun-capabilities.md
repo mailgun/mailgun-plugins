@@ -15,7 +15,7 @@ The Mailgun plugin packages rely on `@mailgun/mcp-server` for all Mailgun API ex
 - `MAILGUN_API_KEY` is required.
 - `MAILGUN_API_REGION` is optional and should be `us` or `eu`; the server defaults to `us`.
 - `MAILGUN_API_HOSTNAME` can override the API host chosen from the region when explicitly needed.
-- `MAILGUN_MCP_TAGS` can narrow the exposed tool set. Valid tags are `send`, `validate`, `optimize`, and `inspect`.
+- `MAILGUN_MCP_TAGS` can narrow the exposed tool set. Besides `send`, `validate`, `optimize` and `inspect`, it also accepts toolsets such as `send.templates`, `core` and `dynamic`. See [tag filtering](https://github.com/mailgun/mailgun-mcp-server#tag-filtering) for every value.
 
 ## Product Tags
 

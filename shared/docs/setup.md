@@ -13,14 +13,20 @@ Use a scoped key when a workflow only needs sending. Use account credentials onl
 
 ## Optional Region and Tool Scoping
 
-Packaged plugin configs only require `MAILGUN_API_KEY`. The MCP server defaults to US region and all tool tags. To use the EU region or expose only a subset of tools, add the optional variables to the installed platform MCP config:
+Packaged plugin configs only require `MAILGUN_API_KEY`. The MCP server defaults to US region and all tool tags. To use the EU region or expose only a subset of tools, set the optional variables where the server can read them:
 
 ```bash
 export MAILGUN_API_REGION="eu"
 export MAILGUN_MCP_TAGS="send,inspect"
 ```
 
-Valid tags are `send`, `validate`, `optimize`, and `inspect`.
+Besides `send`, `validate`, `optimize` and `inspect`, it also accepts toolsets such as `send.templates`, `core` and `dynamic`. See [tag filtering](https://github.com/mailgun/mailgun-mcp-server#tag-filtering) for every value.
+
+How to set them depends on the platform:
+
+- Claude Code: the server inherits Claude Code's environment. Export the variables before starting Claude Code, or add them to the `env` block of `~/.claude/settings.json`.
+- Gemini CLI: extensions don't inherit shell variables, and the extension declares only `MAILGUN_API_KEY`. Define a `mailgun` server in `~/.gemini/settings.json` with the variables in its `env` block. It takes precedence over the extension's server.
+- Grok Build (formerly Cursor): plugin-managed MCP config is read-only. Use the standalone server config from the MCP server README instead of the plugin.
 
 ## Local MCP Development Override
 
